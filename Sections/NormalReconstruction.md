@@ -130,10 +130,10 @@ Which we can compute the normal $x$ using the left pseudo inverse of $\mathbf{A}
 
 ```math
 \Large
-\begin{gather*}
-	\mathbf{A}^+ \mathbf{A}x = \mathbf{A}^+ \mathbf{z} \\
-	x = \mathbf{A}^+\mathbf{z} = (\mathbf{A}^T \mathbf{A})^{-1} \mathbf{A}^T \mathbf{z} \\
-\end{gather*}
+\begin{gathered}
+	\mathbf{A}^+ \mathbf{A} x = \mathbf{A}^+ \mathbf{z} \\
+	x = \mathbf{A}^+ \mathbf{z} = ( \mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{z} \\
+\end{gathered}
 ```
 
 ```math
@@ -227,10 +227,10 @@ This projects the unit length `rayDir` towards a plane thats one unit in front o
 NDC coordinates are produced by applying perspective division of a clip space coordinate. $(x/w, y/w, z/w, 1)$. This implies a ray in viewspace is aligned with the Z-axis in NDC space.
 ```math
 \Large
-\begin{gather*}
+\begin{gathered}
 \mathbf{c} + \lambda \mathbf{v} \propto [x, y, t] \\
 \lambda \in [\text{near}, \text{far}] \quad t \in [-1, 1]
-\end{gather*}
+\end{gathered}
 ```
 
 Reconstructing normals within NDC space has the following advantages.
@@ -318,7 +318,7 @@ Which means the normal vector of this system is $\large (A, B, -1)$ but we actua
 Without perspective division, the transformation of a worldspace position to NDC is linear up to scale (A x_world is "proportional to" / "equal up to scale" x_ndc) the perspective division is the operation that collapses all lines down to points. Think of the homogeneous line being a viewing ray, i.e. the set of all 3D points that land on a pixel coordinate, which after perspective division results in the same pixel coordinate.
 
 ```math
-\Large \mathbf{x}_{\text{ndc}} \propto \mathbf{A} \mathbf{x}_{\text{world}} \\
+\Large \mathbf{x}_{\text{ndc}} \propto \mathbf{A} \mathbf{x}_{\text{world}}
 ```
 
 If you *don't* apply the perspective division and keep it homogeneous, we can substitute the proportionality from above into a line equation in NDC space. (x dot normal = 0 is true when x is within the span of the plane.)
