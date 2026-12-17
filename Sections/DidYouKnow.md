@@ -211,7 +211,7 @@ Now that you have a COPY of the CGIncludes directory, here's the things you'll w
 | `UnityStandardInput.cginc` | :heavy_check_mark: | Keep this, and skim through it. It contains a lot of useful things like `VertexInput` which you'll see a lot. |
 | `UnityStandardMeta.cginc` | :bug: | Only keep this if you do stuff with the meta pass. |
 | `UnityStandardParticleEditor.cginc` | :x: | I'm surprised this isn't in the Internal directory. |
-| `UnityStandardParticleInstancing.cginc` | :x: | I'm still surprised this isn't in the Internal directory. |
+| `UnityStandardParticleInstancing.cginc` | :heavy_check_mark: | If you want to write particle system shaders with instancing, you kinda need this. Just remember to use `instancing_options` |
 | `UnityStandardParticles.cginc` | :x: | You can do better than the majority of this cginc. |
 | `UnityStandardParticleShadow.cginc` | :x: | You won't need this. |
 | `UnityStandardShadow.cginc` | :bug: | I'd only keep this if you work with shadow casting shaders a lot. |
@@ -235,6 +235,7 @@ Which leaves us with the cginc files to keep no matter what you're doing
 - UnityShaderVariables.cginc
 - UnityShadowLibrary.cginc
 - UnitySpritesAndNiceSpirits.cginc
+- UnityStandardParticleInstancing.cginc
 - UnityStandardBRDF.cginc
 - UnityStandardConfig.cginc
 - UnityStandardInput.cginc
@@ -274,6 +275,8 @@ Shader "OwenTheProgrammer/Testing/#NAME#"
 		{
 			"RenderType"="Opaque"
 			"Queue"="Geometry"
+			// Uncomment this when unity static batches your unity_ObjectToWorld bound shader.
+			//"DisableBatching"="True"
 		}
 
 		//Cull Front
@@ -290,7 +293,7 @@ Shader "OwenTheProgrammer/Testing/#NAME#"
 			//#pragma multi_compile_instancing
 			#include "UnityCG.cginc"
 
-			struct inputData
+			struct inputSig
 			{
 				float4 vertex : POSITION;
 				//float2 uv : TEXCOORD0;
@@ -312,12 +315,6 @@ Shader "OwenTheProgrammer/Testing/#NAME#"
 			float4 _MainTex_ST;
 
 			/*
-			float2 VR_ComputeScreenPos(float4 clip)
-			{
-				float flip = _ProjectionParams.x;
-				float2 ndc = clip.xy * float2(0.5, 0.5 * flip);
-				return TransformStereoScreenSpaceTex(ndc + 0.5 * clip.w, clip.w);
-			}
 
 			float VR_LinearEyeDepth(float2 screenPos, float depth)
 			{
@@ -334,23 +331,26 @@ Shader "OwenTheProgrammer/Testing/#NAME#"
 			}
 			*/
 
-			v2f vert(inputData i)
+			v2f vert(inputSig i)
 			{
 				v2f o;
+				// Initializes v2f with zeros
+				//UNITY_INITIALIZE_OUTPUT(v2f, o);
 
-				/*
-				UNITY_SETUP_INSTANCE_ID(i);
-				UNITY_INITIALIZE_OUTPUT(v2f, o);
-				UNITY_TRANSFER_INSTANCE_ID(i, o);
-				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-				*/
+				// Does internal initialization of unity_InstanceID, unity_ObjectToWorld, etc.
+				//UNITY_SETUP_INSTANCE_ID(i);
+				// Transfers the instance ID from the vertex stage to the fragment stage.
+				// you only really need this if you need to access GPU instanced properties
+				// from the fragment shader, like UNITY_ACCESS_INSTANCED_PROP or unity_ObjectToWorld.
+				//UNITY_TRANSFER_INSTANCE_ID(i, o);
+				//UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
 				o.vertex = UnityObjectToClipPos(i.vertex);
 
 				//o.uv = i.uv;
 				//o.uv = TRANSFORM_TEX(i.uv, _MainTex);
 
-				//o.screenPos = VR_ComputeScreenPos(o.vertex);
+				//o.screenPos = ComputeScreenPos(o.vertex).xy;
 
 				return o;
 			}
